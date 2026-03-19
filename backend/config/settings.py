@@ -1,6 +1,8 @@
 from decouple import config
 from pathlib import Path
 import pymongo
+from celery.schedules import crontab
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -10,6 +12,7 @@ ALLOWED_HOSTS = ['*']
 
 INSTALLED_APPS = [
     'django.contrib.contenttypes',
+    'django.contrib.auth', 
     'django.contrib.staticfiles',
     'rest_framework',
     'corsheaders',
@@ -55,5 +58,27 @@ DATABASES = {
     }
 }
 
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.request',
+            ],
+        },
+    },
+]
+
 STATIC_URL = '/static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# ── Tareas programadas ───────────────────────────────────────
+
+CELERY_BEAT_SCHEDULE = {
+    'capturar-paquetes-cada-60s': {
+        'task': 'apps.capture.tasks.capture_packets',
+        'schedule': 60.0,  # cada 60 segundos
+    },
+}
